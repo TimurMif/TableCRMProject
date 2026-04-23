@@ -10,6 +10,18 @@ interface GoodsCartProps {
   onRemove: (index: number) => void;
 }
 
+// Функция для безопасного преобразования в число
+const toNumber = (val: string): number => {
+  if (val === "" || val === ".") return 0;
+  const num = Number(val);
+  return isNaN(num) ? 0 : num;
+};
+
+// Функция для вычисления суммы с гарантией неотрицательности
+const calculateSum = (price: number, quantity: number, discount: number): number => {
+  return Math.max(0, price * quantity - discount);
+};
+
 export function GoodsCart({ items, onUpdate, onRemove }: GoodsCartProps) {
   return (
     <div className="space-y-4">
@@ -22,34 +34,58 @@ export function GoodsCart({ items, onUpdate, onRemove }: GoodsCartProps) {
               <div>
                 <label className="text-sm text-muted-foreground">Цена</label>
                 <Input
-                  type="number"
-                  min="0"
-                  value={item.price}
-                  onChange={(e) => onUpdate(idx, "price", Number(e.target.value))}
+                  type="text"
+                  inputMode="decimal"
+                  value={item.price === 0 ? "" : item.price}
+                  placeholder="0"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // Разрешаем пустую строку, цифры и одну точку
+                    if (val === "" || /^\d*\.?\d*$/.test(val)) {
+                      onUpdate(idx, "price", toNumber(val));
+                    }
+                  }}
                 />
               </div>
+              
               <div>
                 <label className="text-sm text-muted-foreground">Кол-во</label>
                 <Input
-                  type="number"
-                  min="0"
-                  value={item.quantity}
-                  onChange={(e) => onUpdate(idx, "quantity", Number(e.target.value))}
+                  type="text"
+                  inputMode="numeric"
+                  value={item.quantity === 0 ? "" : item.quantity}
+                  placeholder="0"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // Только цифры
+                    if (val === "" || /^\d+$/.test(val)) {
+                      onUpdate(idx, "quantity", toNumber(val));
+                    }
+                  }}
                 />
               </div>
+              
               <div>
                 <label className="text-sm text-muted-foreground">Скидка</label>
                 <Input
-                  type="number"
-                  min="0"
-                  value={item.discount}
-                  onChange={(e) => onUpdate(idx, "discount", Number(e.target.value))}
+                  type="text"
+                  inputMode="decimal"
+                  value={item.discount === 0 ? "" : item.discount}
+                  placeholder="0"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // Разрешаем пустую строку, цифры и одну точку
+                    if (val === "" || /^\d*\.?\d*$/.test(val)) {
+                      onUpdate(idx, "discount", toNumber(val));
+                    }
+                  }}
                 />
               </div>
+              
               <div>
                 <label className="text-sm text-muted-foreground">Сумма</label>
                 <div className="text-base font-semibold mt-1">
-                  {item.price * item.quantity - item.discount}
+                  {calculateSum(item.price, item.quantity, item.discount)}
                 </div>
               </div>
             </div>
